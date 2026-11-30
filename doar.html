@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catly - Doar</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
+        header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
+        header span { color: #3498db; }
+        .container { display: flex; flex: 1; }
+        aside { width: 170px; border-right: 2px solid #ccc; display: flex; flex-direction: column; }
+        aside a { padding: 15px; text-align: center; text-decoration: none; color: #222; border-bottom: 1px solid #ccc; }
+        aside a:hover { background: #eef5fc; }
+        aside a.ativo { background: #99ccff; font-weight: bold; }
+        .direita { flex: 1; display: flex; flex-direction: column; }
+        main { flex: 1; display: flex; }
+        .col { flex: 1; padding: 30px 40px; display: flex; flex-direction: column; }
+        .col:first-child { border-right: 2px solid #ccc; }
+        .titulo-box { align-self: center; border: 2px solid #222; border-radius: 15px; padding: 10px 28px; font-size: 18px; font-weight: bold; margin-bottom: 25px; }
+        .valores { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+        .valores button { width: 140px; padding: 8px; border: 1.5px solid #222; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; font-size: 16px; }
+        .valores button.selecionado, .valores button:hover { background: #99ccff; font-weight: bold; }
+        .outro { margin: 15px 0 25px; font-size: 16px; }
+        .outro input { border: none; border-bottom: 2px solid #222; width: 130px; padding: 4px; font-size: 16px; outline: none; }
+        .form-box { border: 2px solid #222; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 12px; margin: 12px 0 20px; }
+        .form-box input, .form-box select, .form-box textarea { padding: 8px; border: 1px solid #aaa; border-radius: 6px; font-size: 14px; }
+        .btn-acao { padding: 12px 24px; border: 2px solid #222; border-radius: 15px; background: #fff; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-acao:hover { background: #99ccff; }
+        .btn-acao:active { transform: scale(0.97); }
+        .btn-direita { align-self: flex-end; }
+        .btn-esquerda { align-self: flex-start; }
+        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; font-size: 14px; color: #555; }
+        @media (max-width: 800px) { main { flex-direction: column; } .col:first-child { border-right: none; border-bottom: 2px solid #ccc; } }
+    </style>
+</head>
+<body>
+    <header>Cat<span>ly</span> 🐾</header>
+    <div class="container">
+        <aside>
+            <a href="index.html">Home</a>
+            <a href="doar.html" class="ativo">Doar</a>
+            <a href="adotar.html">Adotar</a>
+            <a href="adm.html">ADM</a>
+        </aside>
+        <div class="direita">
+            <main>
+                <section class="col">
+                    <div class="titulo-box">Doar Financeiramente</div>
+                    <p>Valores:</p>
+                    <div class="valores" id="listaValores">
+                        <button type="button" onclick="selecionarValor(this, 5)">R$ 5,00</button>
+                        <button type="button" onclick="selecionarValor(this, 10)">R$ 10,00</button>
+                        <button type="button" onclick="selecionarValor(this, 25)">R$ 25,00</button>
+                        <button type="button" onclick="selecionarValor(this, 50)">R$ 50,00</button>
+                    </div>
+                    <div class="outro">
+                        Outro valor: <input type="number" id="outroValor" min="1" placeholder="R$ 0,00" oninput="limparSelecao()">
+                    </div>
+                    <button type="button" class="btn-acao btn-esquerda" onclick="confirmarDoacao()">Doar Agora</button>
+                </section>
+
+                <section class="col">
+                    <div class="titulo-box">Doar um Gato</div>
+                    <p>Formulário:</p>
+                    <form id="formGato" onsubmit="enviarGato(event)">
+                        <div class="form-box">
+                            <input type="text" id="nomeGato" placeholder="Nome do gato" required>
+                            <input type="text" id="idadeGato" placeholder="Idade aproximada (ex: 1 ano)" required>
+                            <select id="sexoGato" required>
+                                <option value="">Selecione o sexo</option>
+                                <option value="Fêmea">Fêmea</option>
+                                <option value="Macho">Macho</option>
+                            </select>
+                            <textarea id="infoGato" rows="3" placeholder="Informações de saúde e temperamento" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-acao btn-direita">Enviar para análise</button>
+                    </form>
+                </section>
+            </main>
+            <footer>Rua dos Felinos, 123 - Centro | Contato: (11) 99999-9999 | CNPJ: 00.000.000/0001-00</footer>
+        </div>
+    </div>
+
+    <script>
+        let valorEscolhido = 0;
+
+        function selecionarValor(botao, valor) {
+            document.querySelectorAll('#listaValores button').forEach(b => b.classList.remove('selecionado'));
+            botao.classList.add('selecionado');
+            document.getElementById('outroValor').value = '';
+            valorEscolhido = valor;
+        }
+
+        function limparSelecao() {
+            document.querySelectorAll('#listaValores button').forEach(b => b.classList.remove('selecionado'));
+            valorEscolhido = Number(document.getElementById('outroValor').value);
+        }
+
+        function confirmarDoacao() {
+            if (!valorEscolhido || valorEscolhido <= 0) {
+                alert('Selecione ou digite um valor válido para doar.');
+                return;
+            }
+            alert('Obrigado! Doação de R$ ' + valorEscolhido.toFixed(2).replace('.', ',') + ' registrada com sucesso.');
+            document.querySelectorAll('#listaValores button').forEach(b => b.classList.remove('selecionado'));
+            document.getElementById('outroValor').value = '';
+            valorEscolhido = 0;
+        }
+
+        function enviarGato(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nomeGato').value;
+            alert('Cadastro de "' + nome + '" enviado para análise do administrador!');
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>

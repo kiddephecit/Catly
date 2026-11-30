@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catly - Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
+        header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
+        header span { color: #3498db; }
+        .container { display: flex; flex: 1; }
+        aside { width: 170px; border-right: 2px solid #ccc; display: flex; flex-direction: column; }
+        aside a { padding: 15px; text-align: center; text-decoration: none; color: #222; border-bottom: 1px solid #ccc; }
+        aside a:hover { background: #eef5fc; }
+        aside a.ativo { background: #99ccff; font-weight: bold; }
+        .direita { flex: 1; display: flex; flex-direction: column; }
+        main { flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
+        .topo { display: flex; gap: 35px; align-items: center; flex-wrap: wrap; }
+        .topo img { width: 250px; height: 250px; object-fit: cover; border-radius: 25px; border: 2px solid #ccc; }
+        .texto { max-width: 520px; }
+        .texto h1 { font-size: 32px; margin-bottom: 15px; }
+        .texto p { line-height: 1.6; color: #444; margin-bottom: 12px; }
+        .botoes { display: flex; justify-content: center; gap: 50px; margin-top: 30px; }
+        .btn { width: 180px; padding: 14px; text-align: center; border: 2px solid #222; border-radius: 15px; text-decoration: none; color: #222; font-weight: bold; transition: 0.2s; }
+        .btn:hover { background: #99ccff; transform: scale(1.03); }
+        .btn:active { transform: scale(0.98); }
+        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+    <header>Cat<span>ly</span> 🐾</header>
+    <div class="container">
+        <aside>
+            <a href="index.html" class="ativo">Home</a>
+            <a href="doar.html">Doar</a>
+            <a href="adotar.html">Adotar</a>
+            <a href="adm.html">ADM</a>
+        </aside>
+        <div class="direita">
+            <main>
+                <div class="topo">
+                    <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80" alt="Gato">
+                    <div class="texto">
+                        <h1>Dê um novo lar cheio de amor</h1>
+                        <p>Conectamos gatinhos resgatados a famílias preparadas para oferecer carinho, segurança e cuidados.</p>
+                        <p>Escolha abaixo se deseja ajudar com uma doação ou adotar um novo amigo.</p>
+                    </div>
+                </div>
+                <div class="botoes">
+                    <a href="doar.html" class="btn">Doe</a>
+                    <a href="adotar.html" class="btn">Adote</a>
+                </div>
+            </main>
+            <footer>Rua dos Felinos, 123 - Centro | Contato: (11) 99999-9999 | CNPJ: 00.000.000/0001-00</footer>
+        </div>
+    </div>
+</body>
+</html>
