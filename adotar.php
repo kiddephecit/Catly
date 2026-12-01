@@ -60,7 +60,7 @@ $resultado = $conn->query($sql);
                         $sexo = $gato['sexo'] === 'M' ? 'Macho' : 'Fêmea';
                         $idade = $gato['idade_aproximada'] ?: 'Idade a consultar';
                         $descricao = $gato['descricao'] ?: 'Sem descrição.';
-                        $foto = $gato['foto_url'] ?: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=300&q=80';
+                        $foto = $gato['foto_url'] ?: 'assets/sem-foto.svg';
                         $nomeJs = htmlspecialchars(json_encode($gato['nome']), ENT_QUOTES, 'UTF-8');
                     ?>
                     <div class="item">
