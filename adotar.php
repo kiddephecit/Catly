@@ -1,9 +1,23 @@
 <?php
 require_once 'conexao.php';
 
-$sql = "SELECT id, nome, idade_aproximada, sexo, descricao, foto_url 
-        FROM gatos 
-        WHERE status = 'disponivel' 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nome_interessado'])) {
+    $gatoId = (int) ($_POST['gato_id'] ?? 0);
+    $nome = trim($_POST['nome_interessado']);
+    $telefone = trim($_POST['telefone'] ?? '');
+
+    $stmt = $conn->prepare("INSERT INTO solicitacoes_adocao (id_gato, nome_interessado, contato_interessado) VALUES (?, ?, ?)");
+    $stmt->bind_param("iss", $gatoId, $nome, $telefone);
+    $stmt->execute();
+    $stmt->close();
+
+    echo "<script>alert('Solicitação enviada!'); window.location.href='adotar.php';</script>";
+    exit;
+}
+
+$sql = "SELECT id, nome, idade_aproximada, sexo, descricao, foto_url
+        FROM gatos
+        WHERE status = 'disponivel'
         ORDER BY id DESC";
 $resultado = $conn->query($sql);
 ?>
@@ -43,14 +57,15 @@ $resultado = $conn->query($sql);
         .modal-acoes button { padding: 8px 14px; border: 1.5px solid #222; border-radius: 8px; cursor: pointer; background: #fff; font-weight: bold; }
     </style>
 </head>
+
 <body>
     <header>Cat<span>ly</span> 🐾</header>
     <div class="container">
         <aside>
             <a href="index.html">Home</a>
-            <a href="doar.html">Doar</a>
+            <a href="doar.php">Doar</a>
             <a href="adotar.php" class="ativo">Adotar</a>
-            <a href="adm.html">ADM</a>
+            <a href="adm.php">ADM</a>
         </aside>
         <div class="direita">
             <main>
@@ -71,7 +86,7 @@ $resultado = $conn->query($sql);
                                 <p><?= $sexo ?> • <?= htmlspecialchars($idade) ?> • <?= htmlspecialchars($descricao) ?></p>
                             </div>
                         </div>
-                        <button class="btn-adotar" onclick='abrirModal(this, <?= $nomeJs ?>)'>Adotar</button>
+                        <button class="btn-adotar" onclick='abrirModal(this, <?= (int)$gato['id'] ?>, <?= $nomeJs ?>)'>Adotar</button>
                     </div>
                 <?php endwhile; ?>
             </main>
@@ -80,10 +95,11 @@ $resultado = $conn->query($sql);
     </div>
 
     <div class="modal" id="modalAdocao">
-        <form class="modal-box" onsubmit="confirmarAdocao(event)">
+        <form class="modal-box" method="POST">
             <h3 id="tituloModal">Adotar</h3>
-            <input type="text" id="nomeInteressado" placeholder="Seu nome completo" required>
-            <input type="tel" id="telInteressado" placeholder="Seu telefone / WhatsApp" required>
+            <input type="hidden" name="gato_id" id="idGatoModal">
+            <input type="text" name="nome_interessado" placeholder="Seu nome completo" required>
+            <input type="tel" name="telefone" placeholder="Seu telefone / WhatsApp" required>
             <div class="modal-acoes">
                 <button type="button" onclick="fecharModal()">Cancelar</button>
                 <button type="submit" style="background:#99ccff;">Confirmar</button>
@@ -92,27 +108,14 @@ $resultado = $conn->query($sql);
     </div>
 
     <script>
-        let botaoAtual = null;
-        let gatoAtual = '';
-
-        function abrirModal(botao, nomeGato) {
-            botaoAtual = botao;
-            gatoAtual = nomeGato;
+        function abrirModal(botao, idGato, nomeGato) {
+            document.getElementById('idGatoModal').value = idGato;
             document.getElementById('tituloModal').innerText = 'Adotar ' + nomeGato;
             document.getElementById('modalAdocao').style.display = 'flex';
         }
 
         function fecharModal() {
             document.getElementById('modalAdocao').style.display = 'none';
-        }
-
-        function confirmarAdocao(e) {
-            e.preventDefault();
-            alert('Solicitação de adoção para ' + gatoAtual + ' enviada!');
-            botaoAtual.innerText = 'Solicitado ✓';
-            botaoAtual.disabled = true;
-            e.target.reset();
-            fecharModal();
         }
     </script>
 </body>
