@@ -75,6 +75,7 @@ require_once 'conexao.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acao = $_POST['acao'] ?? '';
     $idGato = (int) ($_POST['id_gato'] ?? 0);
+    $idSolicitacao = (int) ($_POST['id_solicitacao'] ?? 0);
 
     if ($acao === 'aprovar' && $idGato > 0) {
         $stmt = $conn->prepare("UPDATE gatos SET status = 'disponivel' WHERE id = ?");
@@ -94,6 +95,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("i", $idGato);
         $stmt->execute();
         $stmt->close();
+
+    } elseif ($acao === 'aprovar_adocao' && $idSolicitacao > 0) {
+        $stmt = $conn->prepare("SELECT id_gato FROM solicitacoes_adocao WHERE id = ?");
+        $stmt->bind_param("i", $idSolicitacao);
+        $stmt->execute();
+        $resSol = $stmt->get_result();
+        $sol = $resSol->fetch_assoc();
+        $stmt->close();
+
+        if ($sol) {
+            $idGatoSol = (int) $sol['id_gato'];
+
+            $stmt = $conn->prepare("UPDATE solicitacoes_adocao SET status = 'aprovada' WHERE id = ?");
+            $stmt->bind_param("i", $idSolicitacao);
+            $stmt->execute();
+            $stmt->close();
+
+            $stmt = $conn->prepare("UPDATE gatos SET status = 'adotado' WHERE id = ?");
+            $stmt->bind_param("i", $idGatoSol);
+            $stmt->execute();
+            $stmt->close();
+        }
+    } elseif ($acao === 'recusar_adocao' && $idSolicitacao > 0) {
+        $stmt = $conn->prepare("UPDATE solicitacoes_adocao SET status = 'recusada' WHERE id = ?");
+        $stmt->bind_param("i", $idSolicitacao);
+        $stmt->execute();
+        $stmt->close();
+    } elseif ($acao === 'excluir_adocao' && $idSolicitacao > 0) {
+        $stmt = $conn->prepare("DELETE FROM solicitacoes_adocao WHERE id = ?");
+        $stmt->bind_param("i", $idSolicitacao);
+        $stmt->execute();
+        $stmt->close();
     }
 
     header("Location: adm.php");
@@ -104,7 +137,13 @@ $totalDisponiveis = (int) $conn->query("SELECT COUNT(*) AS qtd FROM gatos WHERE 
 $adocoesPendentes = (int) $conn->query("SELECT COUNT(*) AS qtd FROM solicitacoes_adocao WHERE status = 'pendente'")->fetch_assoc()['qtd'];
 $gatosPendentes   = (int) $conn->query("SELECT COUNT(*) AS qtd FROM gatos WHERE status = 'pendente_analise'")->fetch_assoc()['qtd'];
 $totalDoacoesFin  = (float) $conn->query("SELECT COALESCE(SUM(valor), 0) AS soma FROM doacoes_financeiras")->fetch_assoc()['soma'];
-$gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
+$gatos = $conn->query("SELECT id, nome, status, foto_url FROM gatos ORDER BY id DESC");
+$solicitacoes = $conn->query("
+    SELECT s.id, s.id_gato, s.nome_interessado, s.contato_interessado, s.status, g.nome AS nome_gato
+    FROM solicitacoes_adocao s
+    LEFT JOIN gatos g ON g.id = s.id_gato
+    ORDER BY s.id DESC
+");
 ?>
 
 <!DOCTYPE html>
@@ -138,7 +177,8 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
         .linha { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 18px 30px; border-bottom: 2px solid #ccc; }
         .linha:last-child { border-bottom: none; }
         .gato-info { display: flex; align-items: center; gap: 20px; }
-        .foto { width: 110px; height: 80px; border: 2px solid #222; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-weight: bold; text-align: center; }
+        .foto { width: 110px; height: 80px; border: 2px solid #222; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: bold; text-align: center; }
+        .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .amarelo { background: #f9e699; }
         .verde { background: #ace8b4; }
         .acoes { display: flex; flex-direction: column; gap: 6px; }
@@ -168,6 +208,7 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
                 <div class="submenu">
                     <button id="tabDash" class="ativo" onclick="mudarAba('dash')">Dashboard</button>
                     <button id="tabGatos" onclick="mudarAba('gatos')">Gerenciar Gatos</button>
+                    <button id="tabSolicitacoes" onclick="mudarAba('solicitacoes')">Solicitações</button>
                 </div>
                 <main>
                     <div class="cards" id="areaCards">
@@ -183,6 +224,7 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
                                 $nomeEsc = htmlspecialchars($gato['nome']);
                                 $nomeJs = htmlspecialchars(json_encode($gato['nome']), ENT_QUOTES, 'UTF-8');
                                 $status = $gato['status'];
+                                $fotoGato = htmlspecialchars($gato['foto_url'] ?: 'img/cinza.png');
 
                                 if ($status === 'pendente_analise') {
                                     $corFoto = 'amarelo';
@@ -197,7 +239,9 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
                             ?>
                             <div class="linha">
                                 <div class="gato-info">
-                                    <div class="foto <?= $corFoto ?>">Foto<br>animal</div>
+                                    <div class="foto <?= $corFoto ?>">
+                                        <img src="<?= $fotoGato ?>" alt="<?= $nomeEsc ?>">
+                                    </div>
                                     <div><strong class="nome"><?= $nomeEsc ?></strong><p>Status: <?= $textoStatus ?></p></div>
                                 </div>
                                 <div class="acoes">
@@ -218,6 +262,62 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
                             </div>
                         <?php endwhile; ?>
                     </div>
+                    <div id="listaSolicitacoes" style="display:none; flex:1; flex-direction:column;">
+                        <?php if ($solicitacoes && $solicitacoes->num_rows > 0): ?>
+                            <?php while ($sol = $solicitacoes->fetch_assoc()): ?>
+                                <?php
+                                    $idSol = (int) $sol['id'];
+                                    $interessado = htmlspecialchars($sol['nome_interessado']);
+                                    $contato = htmlspecialchars($sol['contato_interessado']);
+                                    $nomeGatoSol = htmlspecialchars($sol['nome_gato'] ?: 'Gato removido');
+                                    $statusSol = $sol['status'];
+
+                                    if ($statusSol === 'pendente') {
+                                        $corBadge = 'amarelo';
+                                        $labelStatus = 'Pendente';
+                                    } elseif ($statusSol === 'aprovada') {
+                                        $corBadge = 'verde';
+                                        $labelStatus = 'Aprovada';
+                                    } else {
+                                        $corBadge = '';
+                                        $labelStatus = 'Recusada';
+                                    }
+                                ?>
+                                <div class="linha">
+                                    <div class="gato-info">
+                                        <div class="foto <?= $corBadge ?>"><?= $labelStatus ?></div>
+                                        <div>
+                                            <strong class="nome"><?= $interessado ?></strong>
+                                            <p>Gato: <strong><?= $nomeGatoSol ?></strong> • Contato: <?= $contato ?></p>
+                                        </div>
+                                    </div>
+                                    <div class="acoes">
+                                        <?php if ($statusSol === 'pendente'): ?>
+                                            <form method="POST">
+                                                <input type="hidden" name="acao" value="aprovar_adocao">
+                                                <input type="hidden" name="id_solicitacao" value="<?= $idSol ?>">
+                                                <button type="submit" class="aprovar">Aprovar adoção</button>
+                                            </form>
+                                            <form method="POST">
+                                                <input type="hidden" name="acao" value="recusar_adocao">
+                                                <input type="hidden" name="id_solicitacao" value="<?= $idSol ?>">
+                                                <button type="submit" class="del">Recusar</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <form method="POST" onsubmit="return confirm('Excluir esta solicitação?')">
+                                            <input type="hidden" name="acao" value="excluir_adocao">
+                                            <input type="hidden" name="id_solicitacao" value="<?= $idSol ?>">
+                                            <button type="submit" class="del">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <div class="linha">
+                                <p>Nenhuma solicitação de adoção registrada até o momento.</p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
                     <form id="formEditar" method="POST" style="display:none;">
                         <input type="hidden" name="acao" value="editar">
                         <input type="hidden" name="id_gato" id="editIdGato">
@@ -230,13 +330,17 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
     </div>
 
     <script>
-        function mudarAba(aba) {
+       function mudarAba(aba) {
             document.getElementById('tabDash').classList.toggle('ativo', aba === 'dash');
             document.getElementById('tabGatos').classList.toggle('ativo', aba === 'gatos');
+            document.getElementById('tabSolicitacoes').classList.toggle('ativo', aba === 'solicitacoes');
+
             document.getElementById('areaCards').style.display = aba === 'dash' ? 'flex' : 'none';
+            document.getElementById('listaGatos').style.display = aba === 'solicitacoes' ? 'none' : 'flex';
+            document.getElementById('listaSolicitacoes').style.display = aba === 'solicitacoes' ? 'flex' : 'none';
         }
 
-            function editarGato(id, nomeAtual) {
+        function editarGato(id, nomeAtual) {
         const novoNome = prompt('Novo nome do gato:', nomeAtual);
         if (novoNome && novoNome.trim()) {
             document.getElementById('editIdGato').value = id;

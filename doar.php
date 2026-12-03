@@ -24,6 +24,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $descricao = trim($_POST['descricao'] ?? '');
         $fotoUrl = 'img/cinza.png';
 
+        if (!empty($_FILES['foto']['name']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+            $extensao = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+            $permitidas = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+            if (in_array($extensao, $permitidas, true)) {
+                if (!is_dir('img')) {
+                    mkdir('img', 0777, true);
+                }
+
+                $nomeArquivo = 'gato_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $extensao;
+                $destino = 'img/' . $nomeArquivo;
+
+                if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino)) {
+                    $fotoUrl = $destino;
+                }
+            }
+        }
+
         $stmt = $conn->prepare("
             INSERT INTO gatos (nome, idade_aproximada, sexo, descricao, foto_url, status)
             VALUES (?, ?, ?, ?, ?, 'pendente_analise')
@@ -72,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .btn-direita { align-self: flex-end; }
         .btn-esquerda { align-self: flex-start; }
         footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; background: #99ccff; font-size: 14px; color: #555; }
+        .label-foto { font-size: 13px; color: #555; }
         @media (max-width: 800px) { main { flex-direction: column; } .col:first-child { border-right: none; border-bottom: 2px solid #ccc; } }
     </style>
 </head>
@@ -109,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <section class="col">
                     <div class="titulo-box">Doar um Gato</div>
                     <p>Formulário:</p>
-                    <form id="formGato" method="POST">
+                    <form id="formGato" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="tipo_form" value="gato">
                         <div class="form-box">
                             <input type="text" name="nome" id="nomeGato" placeholder="Nome do gato" required>
@@ -120,6 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <option value="M">Macho</option>
                             </select>
                             <textarea name="descricao" id="infoGato" rows="3" placeholder="Informações de saúde e temperamento" required></textarea>
+                            <label for="fotoGato" class="label-foto">Foto do gato (opcional):</label>
+                            <input type="file" name="foto" id="fotoGato" accept="image/*">
                         </div>
                         <button type="submit" class="btn-acao btn-direita">Enviar para análise</button>
                     </form>
