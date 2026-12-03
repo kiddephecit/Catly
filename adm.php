@@ -1,4 +1,75 @@
 <?php
+session_start();
+
+// Senha do administrador
+$senhaCorreta = 'admin';
+
+// Se clicou em Sair, encerra a sessão e volta para o login
+if (isset($_GET['sair'])) {
+    session_destroy();
+    header("Location: adm.php");
+    exit;
+}
+
+$erroLogin = '';
+
+// Verifica o envio do formulário de senha
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'login') {
+    $senhaDigitada = $_POST['senha'] ?? '';
+    if ($senhaDigitada === $senhaCorreta) {
+        $_SESSION['adm_logado'] = true;
+        header("Location: adm.php");
+        exit;
+    } else {
+        $erroLogin = 'Senha incorreta. Tente novamente.';
+    }
+}
+
+// Se não estiver logado, exibe apenas a tela de senha e interrompe o restante da página
+if (empty($_SESSION['adm_logado'])) {
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catly - Acesso ADM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
+        header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
+        header span { color: #3498db; }
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { width: 100%; max-width: 360px; border: 2px solid #222; border-radius: 22px; padding: 30px; text-align: center; }
+        .login-box h2 { margin-bottom: 18px; font-size: 20px; }
+        .login-box input { width: 100%; padding: 10px; border: 1.5px solid #222; border-radius: 8px; font-size: 15px; margin-bottom: 14px; }
+        .login-box button { width: 100%; padding: 10px; border: 2px solid #222; border-radius: 12px; background: #99ccff; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .login-box button:hover { background: #7ab8f5; }
+        .erro { color: #c00; font-size: 14px; margin-bottom: 12px; }
+        .voltar { display: inline-block; margin-top: 14px; color: #555; font-size: 14px; text-decoration: none; }
+        .voltar:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header>Cat<span>ly</span> 🐾</header>
+    <main>
+        <form class="login-box" method="POST">
+            <input type="hidden" name="acao" value="login">
+            <h2>Área Restrita - ADM</h2>
+            <?php if ($erroLogin): ?>
+                <p class="erro"><?= htmlspecialchars($erroLogin) ?></p>
+            <?php endif; ?>
+            <input type="password" name="senha" placeholder="Digite a senha de administrador" required autofocus>
+            <button type="submit">Entrar</button>
+            <a href="index.html" class="voltar">← Voltar para o site</a>
+        </form>
+    </main>
+</body>
+</html>
+<?php
+    exit;
+}
+
 require_once 'conexao.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -91,7 +162,7 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
         <div class="direita">
             <div class="barra-adm">
                 <span>☰ Usuário Administrador</span>
-                <button onclick="if(confirm('Deseja sair do painel?')) location.href='index.html'">Sair</button>
+                <button onclick="if(confirm('Deseja sair do painel?')) location.href='adm.php?sair=1'">Sair</button>
             </div>
             <div class="corpo-adm">
                 <div class="submenu">
