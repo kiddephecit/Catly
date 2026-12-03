@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .btn-acao:active { transform: scale(0.97); }
         .btn-direita { align-self: flex-end; }
         .btn-esquerda { align-self: flex-start; }
-        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; font-size: 14px; color: #555; }
+        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; background: #99ccff; font-size: 14px; color: #555; }
         @media (max-width: 800px) { main { flex-direction: column; } .col:first-child { border-right: none; border-bottom: 2px solid #ccc; } }
     </style>
 </head>

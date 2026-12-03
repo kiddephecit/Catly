@@ -49,7 +49,7 @@ $resultado = $conn->query($sql);
         .btn-adotar { min-width: 140px; padding: 14px 22px; border: 2px solid #222; border-radius: 16px; background: #fff; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; }
         .btn-adotar:hover:not(:disabled) { background: #99ccff; }
         .btn-adotar:disabled { background: #ace8b4; cursor: default; }
-        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; font-size: 14px; color: #555; }
+        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; background: #99ccff; font-size: 14px; color: #555; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; }
         .modal-box { background: #fff; border: 2px solid #222; border-radius: 16px; padding: 24px; width: 320px; display: flex; flex-direction: column; gap: 12px; }
         .modal-box input { padding: 8px; border: 1px solid #999; border-radius: 6px; }

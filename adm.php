@@ -144,7 +144,7 @@ $gatos = $conn->query("SELECT id, nome, status FROM gatos ORDER BY id DESC");
         .acoes { display: flex; flex-direction: column; gap: 6px; }
         .acoes button { background: none; border: none; font-size: 15px; cursor: pointer; text-align: right; text-decoration: underline; }
         .acoes button.del { color: #c00; }
-        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; font-size: 14px; color: #555; }
+        footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; background: #99ccff; font-size: 14px; color: #555; }
         .card small { display: block; margin-top: 6px; color: #444; }
         .acoes form { display: inline; }
         .acoes button.aprovar { color: #1b6e28; font-weight: bold; }
