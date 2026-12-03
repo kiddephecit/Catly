@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $idade = trim($_POST['idade_aproximada'] ?? '');
         $sexo = $_POST['sexo'] ?? null;
         $descricao = trim($_POST['descricao'] ?? '');
-        $fotoUrl = 'img/cinza.png';
+        $fotoUrl = 'img/cinza.png'; // Foto padrão caso não envie arquivo
 
         if (!empty($_FILES['foto']['name']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
             $extensao = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
@@ -67,6 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
         header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
         header span { color: #3498db; }
+
+        /* Menu lateral e estrutura em colunas */
         .container { display: flex; flex: 1; }
         aside { width: 170px; border-right: 2px solid #ccc; display: flex; flex-direction: column; }
         aside a { padding: 15px; text-align: center; text-decoration: none; color: #222; border-bottom: 1px solid #ccc; }
@@ -76,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         main { flex: 1; display: flex; }
         .col { flex: 1; padding: 30px 40px; display: flex; flex-direction: column; }
         .col:first-child { border-right: 2px solid #ccc; }
+
+        /* Caixas, valores e botões */
         .titulo-box { align-self: center; border: 2px solid #222; border-radius: 15px; padding: 10px 28px; font-size: 18px; font-weight: bold; margin-bottom: 25px; }
         .valores { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
         .valores button { width: 140px; padding: 8px; border: 1.5px solid #222; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; font-size: 16px; }
@@ -168,6 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             document.getElementById('valorFinalDoacao').value = val > 0 ? val : '';
         }
 
+        // Garante que um valor positivo foi informado antes de enviar
         function validarDoacao() {
             if (!valorEscolhido || valorEscolhido <= 0) {
                 alert('Selecione ou digite um valor válido para doar.');

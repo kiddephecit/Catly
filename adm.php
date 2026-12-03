@@ -35,6 +35,7 @@ if (empty($_SESSION['adm_logado'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catly - Acesso ADM</title>
     <style>
+        /* Estilos da tela de login */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
         body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
         header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
@@ -153,6 +154,7 @@ $solicitacoes = $conn->query("
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catly - ADM</title>
     <style>
+        /* Layout geral e navegação */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
         body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
         header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
@@ -170,6 +172,8 @@ $solicitacoes = $conn->query("
         .submenu button { padding: 14px; border: none; border-bottom: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 15px; }
         .submenu button.ativo { background: #99ccff; font-weight: bold; }
         main { flex: 1; display: flex; flex-direction: column; }
+
+        /* Cards de resumo e itens da lista */
         .cards { display: flex; justify-content: space-around; gap: 20px; padding: 25px; border-bottom: 2px solid #ccc; flex-wrap: wrap; }
         .card { width: 200px; padding: 20px 15px; border: 2px solid #222; border-radius: 22px; text-align: center; }
         .card.azul { background: #99ccff; }
@@ -330,6 +334,7 @@ $solicitacoes = $conn->query("
     </div>
 
     <script>
+        // Alterna entre Dashboard, Gerenciar Gatos e Solicitações
        function mudarAba(aba) {
             document.getElementById('tabDash').classList.toggle('ativo', aba === 'dash');
             document.getElementById('tabGatos').classList.toggle('ativo', aba === 'gatos');
@@ -340,6 +345,7 @@ $solicitacoes = $conn->query("
             document.getElementById('listaSolicitacoes').style.display = aba === 'solicitacoes' ? 'flex' : 'none';
         }
 
+        // Solicita o novo nome e envia o formulário oculto
         function editarGato(id, nomeAtual) {
         const novoNome = prompt('Novo nome do gato:', nomeAtual);
         if (novoNome && novoNome.trim()) {

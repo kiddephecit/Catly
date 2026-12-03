@@ -33,6 +33,8 @@ $resultado = $conn->query($sql);
         body { min-height: 100vh; display: flex; flex-direction: column; color: #222; }
         header { padding: 20px 30px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: bold; }
         header span { color: #3498db; }
+
+        /* Menu lateral e lista de animais */
         .container { display: flex; flex: 1; }
         aside { width: 170px; border-right: 2px solid #ccc; display: flex; flex-direction: column; }
         aside a { padding: 15px; text-align: center; text-decoration: none; color: #222; border-bottom: 1px solid #ccc; }
@@ -50,6 +52,8 @@ $resultado = $conn->query($sql);
         .btn-adotar:hover:not(:disabled) { background: #99ccff; }
         .btn-adotar:disabled { background: #ace8b4; cursor: default; }
         footer { border-top: 2px solid #ccc; padding: 15px; text-align: center; background: #99ccff; font-size: 14px; color: #555; }
+
+        /* Modal de solicitação de adoção */
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; }
         .modal-box { background: #fff; border: 2px solid #222; border-radius: 16px; padding: 24px; width: 320px; display: flex; flex-direction: column; gap: 12px; }
         .modal-box input { padding: 8px; border: 1px solid #999; border-radius: 6px; }
